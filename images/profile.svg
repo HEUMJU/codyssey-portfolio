@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 240" role="img" aria-labelledby="t">
+  <title id="t">노트북 앞에서 코딩하는 사람 일러스트</title>
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#818cf8"/>
+      <stop offset="1" stop-color="#4f46e5"/>
+    </linearGradient>
+  </defs>
+  <circle cx="120" cy="120" r="120" fill="url(#bg)"/>
+  <!-- 몸 -->
+  <path d="M55 215 C60 160 180 160 185 215 Z" fill="#1f2430"/>
+  <!-- 목 -->
+  <rect x="108" y="128" width="24" height="22" rx="8" fill="#f2c9a8"/>
+  <!-- 얼굴 -->
+  <circle cx="120" cy="100" r="38" fill="#f6d5b8"/>
+  <!-- 머리카락 -->
+  <path d="M82 98 C80 62 110 52 128 58 C150 60 162 78 158 98 C150 82 132 74 112 78 C98 80 88 88 82 98 Z" fill="#2b2118"/>
+  <!-- 눈 -->
+  <circle cx="106" cy="104" r="4" fill="#1f2430"/>
+  <circle cx="134" cy="104" r="4" fill="#1f2430"/>
+  <!-- 입 -->
+  <path d="M110 118 Q120 127 130 118" stroke="#1f2430" stroke-width="3" fill="none" stroke-linecap="round"/>
+  <!-- 노트북 -->
+  <rect x="66" y="172" width="108" height="56" rx="6" fill="#e6e9f0"/>
+  <rect x="72" y="178" width="96" height="44" rx="3" fill="#0f1117"/>
+  <text x="120" y="207" font-family="monospace" font-size="18" font-weight="bold" fill="#a5b4fc" text-anchor="middle">&lt;/&gt;</text>
+</svg>
