@@ -86,8 +86,21 @@ hamburger.addEventListener("click", () => {
   hamburger.setAttribute("aria-label", isOpen ? "메뉴 닫기" : "메뉴 열기");
 });
 
+// 메뉴 닫힘 조건 ②: Esc 키
 document.addEventListener("keydown", (event) => {
   if (event.key === "Escape") closeMenu();
+});
+
+// 메뉴 닫힘 조건 ③: 메뉴와 햄버거 버튼 바깥을 클릭
+document.addEventListener("click", (event) => {
+  if (!navMenu.classList.contains("active")) return;
+  if (navMenu.contains(event.target) || hamburger.contains(event.target)) return;
+  closeMenu();
+});
+
+// 메뉴 닫힘 조건 ④: 화면이 태블릿 너비(768px) 이상으로 커지면 모바일 메뉴 상태 초기화
+window.matchMedia("(min-width: 768px)").addEventListener("change", (event) => {
+  if (event.matches) closeMenu();
 });
 
 // 페이지 내 앵커 링크 → 해당 섹션으로 부드럽게 이동
@@ -100,7 +113,7 @@ anchorLinks.forEach((link) => {
     event.preventDefault(); // 기본 "점프" 이동을 막고
     target.scrollIntoView({ behavior: prefersReducedMotion ? "auto" : "smooth" }); // 직접 스크롤
     history.pushState(null, "", targetId); // 주소창 해시는 유지
-    closeMenu();
+    closeMenu(); // 메뉴 닫힘 조건 ①: 메뉴 링크 클릭 (햄버거 재클릭은 위 toggle)
   });
 });
 
@@ -207,58 +220,7 @@ const setProjectState = (nextState) => {
   renderProjects();
 };
 
-// API 데이터는 외부 입력이므로 innerHTML에 넣기 전에 이스케이프한다. (XSS 방지)
-const escapeHTML = (value = "") =>
-  String(value).replace(/[&<>"']/g, (char) => ({
-    "&": "&amp;",
-    "<": "&lt;",
-    ">": "&gt;",
-    '"': "&quot;",
-    "'": "&#39;",
-  })[char]);
-
-const formatDate = (isoString) =>
-  new Date(isoString).toLocaleDateString("ko-KR", { year: "numeric", month: "short", day: "numeric" });
-
-// 저장소 객체 하나 → 카드 HTML 문자열 (구조분해 할당 + 템플릿 리터럴)
-const createProjectCard = ({ name, description, url, language, stars, forks, updatedAt }) => `
-  <article class="project-card">
-    <h3 class="project-card__title">${escapeHTML(name)}</h3>
-    <p class="project-card__desc">${escapeHTML(description ?? "설명이 등록되지 않은 저장소입니다.")}</p>
-    <ul class="project-card__meta">
-      <li><i class="fa-solid fa-code" aria-hidden="true"></i> ${escapeHTML(language ?? "기타")}</li>
-      <li><i class="fa-regular fa-star" aria-hidden="true"></i> ${stars}</li>
-      <li><i class="fa-solid fa-code-fork" aria-hidden="true"></i> ${forks}</li>
-      <li><i class="fa-regular fa-clock" aria-hidden="true"></i> ${formatDate(updatedAt)}</li>
-    </ul>
-    <a href="${escapeHTML(url)}" class="project-card__link" target="_blank" rel="noopener noreferrer">
-      GitHub에서 보기 <i class="fa-solid fa-arrow-right" aria-hidden="true"></i>
-    </a>
-  </article>
-`;
-
-const loadingTemplate = () => `
-  <div class="status status--loading" role="status">
-    <div class="spinner" aria-hidden="true"></div>
-    <p>로딩 중...</p>
-  </div>
-`;
-
-const errorTemplate = (message) => `
-  <div class="status status--error" role="alert">
-    <i class="fa-solid fa-triangle-exclamation" aria-hidden="true"></i>
-    <p><strong>프로젝트를 불러올 수 없습니다.</strong></p>
-    <p>${escapeHTML(message)}</p>
-    <button type="button" class="btn btn--primary" data-action="retry">다시 시도</button>
-  </div>
-`;
-
-const emptyTemplate = () => `
-  <div class="status status--empty">
-    <i class="fa-regular fa-folder-open" aria-hidden="true"></i>
-    <p>표시할 프로젝트가 없습니다.</p>
-  </div>
-`;
+// 카드·상태 화면의 HTML 템플릿은 js/templates.js 에 분리되어 있다.
 
 const renderFilters = () => {
   const { status, repos, filter } = projectState;
@@ -272,13 +234,7 @@ const renderFilters = () => {
   const languages = [ALL, ...new Set(repos.map(({ language }) => language).filter(Boolean))];
 
   filtersContainer.innerHTML = languages
-    .map(
-      (language) => `
-        <button type="button" class="filter-btn ${language === filter ? "active" : ""}"
-                data-filter="${escapeHTML(language)}" aria-pressed="${language === filter}">
-          ${escapeHTML(language)}
-        </button>`
-    )
+    .map((language) => createFilterButton(language, language === filter))
     .join("");
 };
 
